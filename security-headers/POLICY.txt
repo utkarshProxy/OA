@@ -16,10 +16,11 @@ Content-Security-Policy
   script-src  'self' 'unsafe-inline' https://*.googletagmanager.com
   style-src   'self' 'unsafe-inline'
   img-src     'self' data: https://*.google-analytics.com
-                            https://*.googletagmanager.com
+                            https://*.googletagmanager.com https://www.google.com
   font-src    'self'
   connect-src 'self' https://*.google-analytics.com
               https://*.analytics.google.com https://*.googletagmanager.com
+              https://www.google.com
   form-action 'self'
   frame-ancestors 'none'
   base-uri 'none'
@@ -61,9 +62,12 @@ same-origin. The one third party is Google Tag Manager (container
 GTM-MJKG7H52, set up in src/routes/__root.tsx) firing GA4 only. The Google
 hosts above are the minimum GTM + GA4 need, per Google's CSP guide:
   script-src   *.googletagmanager.com              loads gtm.js and gtag.js
-  img-src      *.google-analytics.com, *.googletagmanager.com   pixel fallback
+  img-src      *.google-analytics.com, *.googletagmanager.com,
+               www.google.com                      pixel fallback
   connect-src  *.google-analytics.com, *.analytics.google.com,
-               *.googletagmanager.com              GA4 hits
+               *.googletagmanager.com, www.google.com   GA4 hits (GA4 also
+               posts a copy of each hit to www.google.com/g/collect; seen in
+               a browser test of this container)
 If GTM is later made to fire other tags (Google Ads, Meta, LinkedIn...), their
 hosts must be added here and in every file listed above, or the browser will
 block them silently.
