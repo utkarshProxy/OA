@@ -14,15 +14,21 @@
 //   style-src   adds 'unsafe-inline' — Vite and React inject style elements.
 //   connect-src 'self' rather than 'none' — the router prefetches route data and
 //               server functions post back to this origin.
+//   Google Tag Manager + GA4 (container GTM-MJKG7H52, see src/routes/__root.tsx)
+//               add Google hosts to script-src, img-src and connect-src, and
+//               COEP is 'credentialless' instead of 'require-corp' so Google's
+//               cross-origin scripts and beacons load. GA4 only: any other tag
+//               GTM fires needs its hosts added here, or it is blocked silently.
+//               See security-headers/POLICY.txt.
 // Everything else is unchanged from the static policy.
 
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'none'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://*.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
   // Both forms submit through same-origin server functions.
   "form-action 'self'",
   "frame-ancestors 'none'",
@@ -41,7 +47,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
     "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), interest-cohort=()",
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Resource-Policy": "same-origin",
-  "Cross-Origin-Embedder-Policy": "require-corp",
+  "Cross-Origin-Embedder-Policy": "credentialless",
 };
 
 /**

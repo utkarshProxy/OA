@@ -13,11 +13,13 @@ This is the canonical policy. Five places express it, and they must agree:
 
 Content-Security-Policy
   default-src 'none'
-  script-src  'self' 'unsafe-inline'
+  script-src  'self' 'unsafe-inline' https://*.googletagmanager.com
   style-src   'self' 'unsafe-inline'
-  img-src     'self' data:
+  img-src     'self' data: https://*.google-analytics.com
+                            https://*.googletagmanager.com
   font-src    'self'
-  connect-src 'self'
+  connect-src 'self' https://*.google-analytics.com
+              https://*.analytics.google.com https://*.googletagmanager.com
   form-action 'self'
   frame-ancestors 'none'
   base-uri 'none'
@@ -33,7 +35,7 @@ Permissions-Policy          accelerometer=(), camera=(), geolocation=(),
                             payment=(), usb=(), interest-cohort=()
 Cross-Origin-Opener-Policy      same-origin
 Cross-Origin-Resource-Policy    same-origin
-Cross-Origin-Embedder-Policy    require-corp
+Cross-Origin-Embedder-Policy    credentialless
 
 Cache-Control  public, max-age=31536000, immutable
                on /assets/fonts/* and /_build/* (content-hashed build output)
@@ -54,8 +56,23 @@ directives and nothing else:
                               functions post back to this origin. 'none' breaks
                               client-side navigation.
 
-Everything the page loads — fonts, logo, favicon, JS, CSS — is same-origin.
-There are no third-party requests, so no host allowlist is needed anywhere.
+Everything the page itself ships — fonts, logo, favicon, JS, CSS — is
+same-origin. The one third party is Google Tag Manager (container
+GTM-MJKG7H52, set up in src/routes/__root.tsx) firing GA4 only. The Google
+hosts above are the minimum GTM + GA4 need, per Google's CSP guide:
+  script-src   *.googletagmanager.com              loads gtm.js and gtag.js
+  img-src      *.google-analytics.com, *.googletagmanager.com   pixel fallback
+  connect-src  *.google-analytics.com, *.analytics.google.com,
+               *.googletagmanager.com              GA4 hits
+If GTM is later made to fire other tags (Google Ads, Meta, LinkedIn...), their
+hosts must be added here and in every file listed above, or the browser will
+block them silently.
+
+Cross-Origin-Embedder-Policy is 'credentialless' rather than 'require-corp':
+require-corp refuses cross-origin loads that do not send a CORP header, which
+would put GTM's scripts and GA4's beacons at the mercy of Google's headers.
+credentialless still loads them, just without cookies. The site does not use
+SharedArrayBuffer or anything else that needs cross-origin isolation.
 
 form-action is 'self' because the contact form and opportunity finder submit
 through same-origin server functions. The server sends mail through Hostinger;
